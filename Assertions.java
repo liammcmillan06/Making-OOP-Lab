@@ -1,16 +1,33 @@
 import java.util.Objects;
 
 public class Assertions {
-    public static void assertEquals(Object expected, Object actual){
-        // Use `Object.equals()` instead of `expected.equals()` so that NullPointerException `null.equals()` cannot happen.
-        if (!Objects.equals(actual,expected)){
-            throw new AssertionError("Expected "+expected+" got " + actual);
+    // Objects.equals handles null safely and compares values, not references
+    public static void assertEquals(Object expected, Object actual) {
+        if (!Objects.equals(expected, actual)) {
+            throw new AssertionError("Expected " + expected + " got " + actual);
         }
     }
 
-    public static void assertNotEquals(Object expected, Object actual){
-        if (Objects.equals(actual,expected)){
-            throw new AssertionError("Expected Not "+expected+" got " + actual);
+    public static void assertNotEquals(Object expected, Object actual) {
+        if (Objects.equals(expected, actual)) {
+            throw new AssertionError("Expected Not " + expected + " got " + actual);
         }
+    }
+
+    @FunctionalInterface
+    public interface Executable {
+        void execute() throws Throwable;
+    }
+
+    public static void assertThrows(Class<? extends Throwable> expected, Executable code) {
+        try {
+            code.execute();
+        } catch (Throwable actual) {
+            if (expected.isInstance(actual)) {
+                return;
+            }
+            throw new AssertionError("Expected " + expected.getSimpleName() + " got " + actual.getClass().getSimpleName());
+        }
+        throw new AssertionError("Expected " + expected.getSimpleName() + " but nothing was thrown");
     }
 }
