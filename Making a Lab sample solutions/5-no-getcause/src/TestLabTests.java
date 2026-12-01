@@ -20,6 +20,7 @@ Assertions.assertEquals(...) with the class name in front is our Assertions clas
 Strategy: to test the functionality of the lab ive made tests across these areas:
  - Annotation tests to see the Test annotation has the right retention and target
  - Assertions tests with valid input (should not throw) and invalid input (should throw an AssertionError)
+ - assertThrows tests for the right exception, a subclass of it, the wrong exception and no exception at all
  - TestRunner constructor tests, including classes that have no tests or cant be created
  - runTests tests that check what gets printed, using the small test classes below
 
@@ -152,6 +153,36 @@ class TestLabTests {
     void test_assertNotEqualsInvalid() {
         assertThrows(AssertionError.class, () -> Assertions.assertNotEquals(2, 2));
         assertThrows(AssertionError.class, () -> Assertions.assertNotEquals(null, null));
+    }
+
+    // assertThrows
+
+    // this test sees that assertThrows passes when the code throws the exception it expects
+    @org.junit.jupiter.api.Test
+    void test_assertThrowsRight() {
+        assertDoesNotThrow(() -> Assertions.assertThrows(ArithmeticException.class, () -> { int x = 1 / 0; }));
+    }
+
+    // this test sees that a subclass of the expected exception still counts, IllegalArgumentException is a RuntimeException
+    // this fails if the student compared the classes with == instead of using isInstance
+    @org.junit.jupiter.api.Test
+    void test_assertThrowsSubclass() {
+        assertDoesNotThrow(() -> Assertions.assertThrows(RuntimeException.class, () -> { throw new IllegalArgumentException(); }));
+    }
+
+    // this test sees that assertThrows fails when a different exception is thrown
+    @org.junit.jupiter.api.Test
+    void test_assertThrowsWrong() {
+        assertThrows(AssertionError.class,
+                () -> Assertions.assertThrows(ArithmeticException.class, () -> { throw new IllegalStateException(); }));
+    }
+
+    // this test sees that assertThrows fails when nothing is thrown at all
+    // this catches the "nothing was thrown" check being put inside the catch, where it can never run when nothing is thrown
+    @org.junit.jupiter.api.Test
+    void test_assertThrowsNothing() {
+        assertThrows(AssertionError.class,
+                () -> Assertions.assertThrows(ArithmeticException.class, () -> { int x = 1 + 1; }));
     }
 
     // TestRunner constructor
